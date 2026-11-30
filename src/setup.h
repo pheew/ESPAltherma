@@ -48,7 +48,13 @@
 #define TX_PIN    43 // Pin connected to the RX pin of X10A
 #define PIN_THERM 8  // Pin connected to the thermostat relay (normally open) - Using GPIO0 gives a conflict with U16
 
-#else 
+#elif defined(ARDUINO_M5Stack_ATOMS3)
+// Values used when the m5stack-atomS3 environment is selected (Grove port):
+#define RX_PIN    44 // Pin connected to the TX pin of X10A
+#define TX_PIN    43 // Pin connected to the RX pin of X10A
+#define PIN_THERM 0  // Pin connected to the thermostat relay (normally open)
+
+#else
 //Default GPIO PINs for Serial2:
 #define RX_PIN    16 // Pin connected to the TX pin of X10A 
 #define TX_PIN    17 // Pin connected to the RX pin of X10A
@@ -130,7 +136,7 @@
 //#include "def/Altherma(ERGA D EHV-EHB-EHVZ DA series 04-08kW).h"
 //#include "def/Altherma(ERGA D EHV-EHB-EHVZ DJ series 04-08 kW).h"
 //#include "def/Altherma(ERGA E EHSH-X P30-50 E_EF series 04-08kW-ECH2O).h"
-//#include "def/Altherma(ERGA E EHV-EHB-EHVZ E_EJ series 04-08kW).h"
+#include "def/Altherma(ERGA E EHV-EHB-EHVZ E_EJ series 04-08kW).h"
 //#include "def/Altherma(ERLA D EBSH-X 16P30-50 D SERIES 11-16kW-ECH2O).h"
 //#include "def/Altherma(ERLA D EBV-EBB-EBVZ D SERIES 11-16kW).h"
 //#include "def/Altherma(ERLA03 D EHFH-EHFZ DJ series 3kW).h"
