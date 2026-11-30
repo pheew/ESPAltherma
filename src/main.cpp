@@ -24,6 +24,7 @@
 #include "mqttserial.h"
 #include "converters.h"
 #include "comm.h"
+#include "registry_read.h"
 #include "homeassistant.h"
 #include "mqtt.h"
 #include "restart.h"
@@ -493,25 +494,17 @@ void loop()
   for (size_t i = 0; (i < 32) && registryIDs[i] != 0xFF; i++)
   {
     unsigned char buff[64] = {0};
-    int tries = 0;
-    bool valid = false;
-    while (!(valid = queryRegistry(registryIDs[i], buff, PROTOCOL)) && tries++ < 3)
-    {
+    bool valid = readRegistryWithRetries(registryIDs[i], buff, PROTOCOL, queryRegistry, []() {
       mqttSerial.println("Retrying...");
       waitLoop(1000);
-    }
+    });
     if (!valid)
-    { //buff holds the last failed reply (bad CRC or time-out): converting it would publish wrong values
+    { //buff holds a failed reply (bad CRC or time-out) or one for another register: converting it would publish wrong values
       mqttSerial.printf("No valid reply for register 0x%02x, its values are left out of this message.\n", registryIDs[i]);
       continue;
     }
-    unsigned char receivedRegistryID = PROTOCOL == 'S' ? buff[0] : buff[1];
-    if (registryIDs[i] == receivedRegistryID) //if replied registerID is coherent with the command
-    {
-      converter.readRegistryValues(buff, PROTOCOL); //process all values from the register
-      updateValues(registryIDs[i]);       //send them in mqtt
-      //waitLoop(500);//wait .5sec between registries
-    }
+    converter.readRegistryValues(buff, PROTOCOL); //process all values from the register
+    updateValues(registryIDs[i]);       //send them in mqtt
   }
   sendValues();//Send the full json message
   mqttSerial.printf("Done. Waiting %ld ms...", FREQUENCY - millis() + start);
