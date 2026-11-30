@@ -15,8 +15,8 @@ struct Entity
   const char *platform;
 };
 
-// Snapshot taken 2026-11-30. The first 42 existed before (Home Assistant and meanderlaan use them); the other 15
-// came with espa-iry.
+// Snapshot taken 2026-11-30: the 42 entities from before (Home Assistant and meanderlaan use them) and the 9
+// added with espa-iry.
 static const Entity expected[] = {
     {"wifirssi", "sensor"},
     {"freemem", "sensor"},
@@ -27,17 +27,13 @@ static const Entity expected[] = {
     {"low_noise_control", "binary_sensor"},
     {"error_type", "sensor"},
     {"error_code", "sensor"},
-    {"target_evap_temp", "sensor"},
-    {"target_cond_temp", "sensor"},
     {"r1toutdoor_air_temp", "sensor"},
     {"discharge_pipe_temp", "sensor"},
     {"suction_pipe_temp", "sensor"},
     {"heat_exchanger_midtemp", "sensor"},
     {"inv_primary_current_a", "sensor"},
     {"inv_secondary_current_a", "sensor"},
-    {"compressor_outlet_temperature", "sensor"},
     {"inv_frequency_rps", "sensor"},
-    {"fan_1_step", "sensor"},
     {"4_way_valve", "binary_sensor"},
     {"pressure", "sensor"},
     {"iu_operation_mode", "sensor"},
@@ -62,10 +58,8 @@ static const Entity expected[] = {
     {"refrig_temp_liquid_side_r3t", "sensor"},
     {"inlet_water_tempr4t", "sensor"},
     {"dhw_tank_temp_r5t", "sensor"},
-    {"indoor_ambient_temp_r1t", "sensor"},
     {"reheat_onoff", "binary_sensor"},
     {"powerful_dhw_operation_onoff", "binary_sensor"},
-    {"rt_setpoint", "sensor"},
     {"circulation_pump_operation", "binary_sensor"},
     {"flow_sensor_lmin", "sensor"},
     {"water_pressure", "sensor"},
@@ -127,6 +121,24 @@ void test_battery_voltage_is_removed_without_a_battery(void)
   TEST_ASSERT_TRUE(p.find("espaltherma_m5batv") == std::string::npos);
 }
 
+void test_retired_values_are_sent_for_removal(void)
+{
+  const std::string p = payload();
+  for (const RetiredComponent &r : retiredComponents)
+  {
+    const std::string removal = std::string("\"") + r.key + "\":{\"p\":\"" + r.platform + "\"}";
+    TEST_ASSERT_EQUAL_MESSAGE(1, countOf(p, removal), r.key);
+    TEST_ASSERT_EQUAL_MESSAGE(0, countOf(p, std::string("espaltherma_") + r.key + "\""), r.key);
+  }
+}
+
+void test_water_pressure_is_a_pressure_in_bar(void)
+{
+  // Was converted as a refrigerant temperature (conversion 405): fixed as upstream 57a0535 did on beta
+  const std::string p = payload();
+  TEST_ASSERT_TRUE(p.find("\"water_pressure\":{\"p\":\"sensor\",\"dev_cla\":\"pressure\",\"unit_of_meas\":\"bar\"") != std::string::npos);
+}
+
 void test_length_pass_matches_streamed_payload(void)
 {
   // publishHomeAssistantDeviceDiscovery() sends this length in the MQTT header before streaming the payload
@@ -140,6 +152,8 @@ int main(int argc, char **argv)
   RUN_TEST(test_every_entity_keeps_its_ids);
   RUN_TEST(test_no_unexpected_entities);
   RUN_TEST(test_battery_voltage_is_removed_without_a_battery);
+  RUN_TEST(test_retired_values_are_sent_for_removal);
+  RUN_TEST(test_water_pressure_is_a_pressure_in_bar);
   RUN_TEST(test_length_pass_matches_streamed_payload);
   return UNITY_END();
 }

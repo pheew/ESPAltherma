@@ -3,6 +3,7 @@
 #include <cctype>
 #include <HardwareSerial.h>
 #include <homeassistant.h>
+#include <ha_retired.h>
 
 const char *discovery_json_start = "{\"dev\":{\"ids\":\"espaltherma-mqtt-discovery\",\"name\":\"Daikin Altherma via ESPAltherma\",\"mf\":\"Daikin\",\"mdl\":\"Altherma\"},\"o\":{\"name\":\"espaltherma-mqtt-discovery\",\"sw\":\"0.1\",\"url\":\"https://github.com/raomin/ESPAltherma/\"},\"cmps\":{";
 const char *discovery_json_end = "},\"stat_t\":\"espaltherma/ATTR\",\"qos\": 2}";
@@ -57,6 +58,22 @@ size_t streamDeviceDiscoveryPayload(const LabelDef *labels, size_t count, Discov
     {
         s = "," + makeSensorJson(labels[i], false);
         emit(s.data(), s.size());
+    }
+
+    // Deselected values (include/ha_retired.h): only their platform, so Home Assistant removes their entities.
+    // Skipped when the value is selected again, which would otherwise give the same key twice.
+    for (const RetiredComponent &retired : retiredComponents)
+    {
+        bool selected = false;
+        for (size_t i = 0; i < count && !selected; i++)
+        {
+            selected = makeJsonKey(labels[i].label) == retired.key;
+        }
+        if (!selected)
+        {
+            s = std::string(",\"") + retired.key + "\":{\"p\":\"" + retired.platform + "\"}";
+            emit(s.data(), s.size());
+        }
     }
 
     emit(discovery_json_end, strlen(discovery_json_end));
