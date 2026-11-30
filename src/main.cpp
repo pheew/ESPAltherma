@@ -442,8 +442,13 @@ void setup()
   });
 
   ArduinoOTA.onError([](ota_error_t error) {
+    if (!busy)
+    { //No update started (e.g. a refused login): nothing to recover, so no restart
+      mqttSerial.printf("OTA refused or not started (error %d)\n", (int)error);
+      return;
+    }
     mqttSerial.print("Error on OTA - restarting");
-    restart_board();
+    restart_board(); //An update was running: the loop waits in extraLoop() while busy, so restart
   });
   ArduinoOTA.begin();
 
