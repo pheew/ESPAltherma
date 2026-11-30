@@ -2,6 +2,16 @@
 #include "labeldef.h"
 
 /*
+ * Boards whose sendValues() (include/mqtt.h) adds "M5BatV" to the state message.
+ * Discovery announces the M5BatV sensor only on these boards: on other boards the state message
+ * has no M5BatV, and Home Assistant logs a template error for each message.
+ * Keep this list in sync with sendValues().
+ */
+#if defined(ARDUINO_M5Stick_C_Plus2) || defined(ARDUINO_M5Stick_C) || defined(ARDUINO_M5Stick_S3)
+#define HAS_M5_BATTERY_VOLTAGE
+#endif
+
+/*
  * Sink callback used to stream the Device Discovery payload one chunk at a time.
  */
 typedef void (*DiscoverySink)(void *ctx, const char *data, size_t len);

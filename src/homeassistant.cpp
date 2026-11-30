@@ -36,10 +36,17 @@ size_t streamDeviceDiscoveryPayload(const LabelDef *labels, size_t count, Discov
 
     emit(discovery_json_start, strlen(discovery_json_start));
 
-    // Hardcoded ESP diagnostic sensors.
-    std::string s = makeSensorJson(battery_voltage, true);
+    // Hardcoded ESP diagnostic sensors. M5BatV only on boards that send it (see HAS_M5_BATTERY_VOLTAGE).
+    // On other boards, a component with only its platform tells Home Assistant to remove the entity
+    // that earlier firmware announced. Leaving the component out would keep the stale entity.
+    std::string s;
+#ifdef HAS_M5_BATTERY_VOLTAGE
+    s = makeSensorJson(battery_voltage, true) + ",";
+#else
+    s = "\"" + makeJsonKey(battery_voltage.label) + "\":{\"p\":\"sensor\"},";
+#endif
     emit(s.data(), s.size());
-    s = "," + makeSensorJson(wifi_rssi, true);
+    s = makeSensorJson(wifi_rssi, true);
     emit(s.data(), s.size());
     s = "," + makeSensorJson(free_mem, true);
     emit(s.data(), s.size());
