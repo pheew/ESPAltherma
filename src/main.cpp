@@ -29,6 +29,9 @@
 #include "mqtt.h"
 #include "restart.h"
 
+static_assert(2 * (FREQUENCY) / 1000 < HA_EXPIRE_AFTER_S,
+              "HA_EXPIRE_AFTER_S (include/homeassistant.h) must be longer than two FREQUENCY periods (src/setup.h), else Home Assistant marks the entities unavailable between values");
+
 Converter converter;
 char registryIDs[32]; //Holds the registries to query
 bool busy = false;

@@ -266,6 +266,7 @@ ESPAltherma will generate a device discovery JSON and publish that to MQTT topic
 
 - Their name will be the label name as defined in the , e.g. "Discharge pipe temp.(R2T)"
 - Their entity ID will be `sensor.espaltherma_` followed by a lowercase, alphanumeric only conversion of their labels with spaces replaced by underscores. For example: "Discharge pipe temp.(R2T)" becomes `discharge_pipe_tempr2t`.
+- Their availability follows `espaltherma/LWT` (`Online`/`Offline`), and they become unavailable when no values arrive for 90 seconds.
 
 To clear the configuration, for example after adding or removing some sensor, publish an empty, retained message to `homeassistant/device/espaltherma-mqtt-discovery/config`.
 

@@ -146,6 +146,25 @@ void test_length_pass_matches_streamed_payload(void)
   TEST_ASSERT_EQUAL(payload().size(), counted);
 }
 
+void test_device_discovery_follows_the_lwt(void)
+{
+  const std::string p = payload();
+  const size_t cmpsEnd = p.find("},\"avty_t\":");
+  TEST_ASSERT_TRUE_MESSAGE(cmpsEnd != std::string::npos, "root options do not follow the cmps object");
+  const std::string root = p.substr(cmpsEnd);
+  const char *options[] = {
+      "\"avty_t\":\"espaltherma/LWT\"",
+      "\"pl_avail\":\"Online\"",
+      "\"pl_not_avail\":\"Offline\"",
+      "\"exp_aft\":90",
+  };
+  for (const char *option : options)
+  {
+    TEST_ASSERT_EQUAL_MESSAGE(1, countOf(p, option), option);
+    TEST_ASSERT_EQUAL_MESSAGE(1, countOf(root, option), option);
+  }
+}
+
 int main(int argc, char **argv)
 {
   UNITY_BEGIN();
@@ -155,5 +174,6 @@ int main(int argc, char **argv)
   RUN_TEST(test_retired_values_are_sent_for_removal);
   RUN_TEST(test_water_pressure_is_a_pressure_in_bar);
   RUN_TEST(test_length_pass_matches_streamed_payload);
+  RUN_TEST(test_device_discovery_follows_the_lwt);
   return UNITY_END();
 }

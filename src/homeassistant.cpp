@@ -6,7 +6,9 @@
 #include <ha_retired.h>
 
 const char *discovery_json_start = "{\"dev\":{\"ids\":\"espaltherma-mqtt-discovery\",\"name\":\"Daikin Altherma via ESPAltherma\",\"mf\":\"Daikin\",\"mdl\":\"Altherma\"},\"o\":{\"name\":\"espaltherma-mqtt-discovery\",\"sw\":\"0.1\",\"url\":\"https://github.com/raomin/ESPAltherma/\"},\"cmps\":{";
-const char *discovery_json_end = "},\"stat_t\":\"espaltherma/ATTR\",\"qos\": 2}";
+// Root shared options: Home Assistant applies them to every component. The availability follows
+// the will and the Online message of reconnectMqtt() (include/mqtt.h).
+const char *discovery_json_end = "},\"avty_t\":\"espaltherma/LWT\",\"pl_avail\":\"Online\",\"pl_not_avail\":\"Offline\",\"exp_aft\":" HA_STRINGIFY(HA_EXPIRE_AFTER_S) ",\"stat_t\":\"espaltherma/ATTR\",\"qos\": 2}";
 
 #define ESP_SENSOR_M5BATV 999
 #define ESP_SENSOR_WIFI_RSSI 998

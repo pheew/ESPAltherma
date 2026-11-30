@@ -12,6 +12,17 @@
 #endif
 
 /*
+ * Seconds after which Home Assistant marks the device discovery entities unavailable when no
+ * state message arrived ("exp_aft" in the discovery payload). Three times FREQUENCY (src/setup.h),
+ * so two missed messages do not make the entities flap; src/main.cpp checks it against FREQUENCY.
+ */
+#ifndef HA_EXPIRE_AFTER_S
+#define HA_EXPIRE_AFTER_S 90
+#endif
+#define HA_STRINGIFY_(x) #x
+#define HA_STRINGIFY(x) HA_STRINGIFY_(x)
+
+/*
  * Sink callback used to stream the Device Discovery payload one chunk at a time.
  */
 typedef void (*DiscoverySink)(void *ctx, const char *data, size_t len);
