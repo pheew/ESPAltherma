@@ -3,7 +3,7 @@
 #include <unity.h>
 
 // Few defines to mimic Arduino framework
-#include "arduino_to_native.h"
+#include "../arduino_to_native.h"
 
 #include "def/PROTOCOL_S_ROTEX.h"
 #include "converters.h"
