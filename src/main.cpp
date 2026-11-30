@@ -489,10 +489,16 @@ void loop()
   {
     unsigned char buff[64] = {0};
     int tries = 0;
-    while (!queryRegistry(registryIDs[i], buff, PROTOCOL) && tries++ < 3)
+    bool valid = false;
+    while (!(valid = queryRegistry(registryIDs[i], buff, PROTOCOL)) && tries++ < 3)
     {
       mqttSerial.println("Retrying...");
       waitLoop(1000);
+    }
+    if (!valid)
+    { //buff holds the last failed reply (bad CRC or time-out): converting it would publish wrong values
+      mqttSerial.printf("No valid reply for register 0x%02x, its values are left out of this message.\n", registryIDs[i]);
+      continue;
     }
     unsigned char receivedRegistryID = PROTOCOL == 'S' ? buff[0] : buff[1];
     if (registryIDs[i] == receivedRegistryID) //if replied registerID is coherent with the command
