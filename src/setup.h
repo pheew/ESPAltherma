@@ -52,7 +52,8 @@
 // Values used when the m5stack-atomS3 environment is selected (Grove port):
 #define RX_PIN    44 // Pin connected to the TX pin of X10A
 #define TX_PIN    43 // Pin connected to the RX pin of X10A
-#define PIN_THERM 0  // Pin connected to the thermostat relay (normally open)
+// No thermostat relay: PIN_THERM is not defined, so no pin is driven and Home Assistant gets no thermostat switch.
+// To use a relay, define PIN_THERM with a free pin (not GPIO 0: it is a strapping pin).
 
 #else
 //Default GPIO PINs for Serial2:

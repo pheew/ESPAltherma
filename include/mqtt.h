@@ -70,6 +70,7 @@ void saveEEPROM(uint8_t state){
 }
 
 void readEEPROM(){
+#ifdef PIN_THERM //Without a thermostat relay there is no state to restore
   if ('R' == EEPROM.read(EEPROM_CHK)){
     digitalWrite(PIN_THERM,EEPROM.read(EEPROM_STATE));
     mqttSerial.printf("Restoring previous state: %s",(EEPROM.read(EEPROM_STATE) == PIN_THERM_ACTIVE_STATE)? "On":"Off" );
@@ -81,6 +82,7 @@ void readEEPROM(){
     EEPROM.commit();
     digitalWrite(PIN_THERM,!PIN_THERM_ACTIVE_STATE);
   }
+#endif
 }
 
 // Defined in main.cpp; used to keep the screen/button responsive and WiFi
@@ -105,7 +107,12 @@ void reconnectMqtt()
       mqttSerial.println("connected!");
       client.publish("homeassistant/sensor/espAltherma/config", "{\"name\":\"AlthermaSensors\",\"stat_t\":\"~/LWT\",\"avty_t\":\"~/LWT\",\"pl_avail\":\"Online\",\"pl_not_avail\":\"Offline\",\"uniq_id\":\"espaltherma\",\"device\":{\"identifiers\":[\"ESPAltherma\"]}, \"~\":\"espaltherma\",\"json_attr_t\":\"~/ATTR\"}", true);
       client.publish(MQTT_lwt, "Online", true);
+#ifdef PIN_THERM
       client.publish("homeassistant/switch/espAltherma/config", "{\"name\":\"Altherma\",\"cmd_t\":\"~/POWER\",\"stat_t\":\"~/STATE\",\"pl_off\":\"OFF\",\"pl_on\":\"ON\",\"~\":\"espaltherma\"}", true);
+#else
+      // No thermostat relay: publish an empty retained config so Home Assistant removes the switch
+      client.publish("homeassistant/switch/espAltherma/config", "", true);
+#endif
 
       publishHomeAssistantDeviceDiscovery();
 
@@ -159,6 +166,7 @@ void callbackTherm(byte *payload, unsigned int length)
 
   // Is it ON or OFF?
   // Ok I'm not super proud of this, but it works :p
+#ifdef PIN_THERM
   if (payload[1] == 'F')
   { //turn off
     digitalWrite(PIN_THERM, !PIN_THERM_ACTIVE_STATE);
@@ -173,7 +181,9 @@ void callbackTherm(byte *payload, unsigned int length)
     client.publish("espaltherma/STATE", "ON", true);
     mqttSerial.println("Turned ON");
   }
-  else if (payload[0] == 'R')//R(eset/eboot)
+  else
+#endif
+  if (payload[0] == 'R')//R(eset/eboot)
   {
     mqttSerial.println("Rebooting");
     delay(100);
