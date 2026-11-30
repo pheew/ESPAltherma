@@ -433,6 +433,9 @@ void setup()
   mqttSerial.print("Setting up wifi...");
   setup_wifi();
   ArduinoOTA.setHostname("ESPAltherma");
+#ifdef OTA_PASSWORD
+  ArduinoOTA.setPassword(OTA_PASSWORD); //Without it, any device on the network can flash a new firmware
+#endif
   ArduinoOTA.onStart([]() {
     busy = true;
   });
