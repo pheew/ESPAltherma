@@ -156,12 +156,43 @@ void test_device_discovery_follows_the_lwt(void)
       "\"avty_t\":\"espaltherma/LWT\"",
       "\"pl_avail\":\"Online\"",
       "\"pl_not_avail\":\"Offline\"",
-      "\"exp_aft\":90",
   };
   for (const char *option : options)
   {
     TEST_ASSERT_EQUAL_MESSAGE(1, countOf(p, option), option);
     TEST_ASSERT_EQUAL_MESSAGE(1, countOf(root, option), option);
+  }
+  // Home Assistant rejects the whole device discovery payload for expire_after at the root
+  TEST_ASSERT_EQUAL(0, countOf(root, "exp_aft"));
+}
+
+void test_expire_after_is_set_per_sensor_component(void)
+{
+  const std::string p = payload();
+  const size_t cmpsEnd = p.find("},\"avty_t\":");
+  TEST_ASSERT_TRUE(cmpsEnd != std::string::npos);
+  const std::string cmps = p.substr(0, cmpsEnd);
+
+  // every announced entity carries exactly one exp_aft, and no other component does
+  TEST_ASSERT_EQUAL(expectedCount, countOf(p, "\"exp_aft\":90"));
+  TEST_ASSERT_EQUAL(countOf(p, "\"uniq_id\":"), countOf(p, "\"exp_aft\":"));
+  TEST_ASSERT_EQUAL(countOf(p, "\"uniq_id\":"), countOf(cmps, "\"exp_aft\":90}"));
+
+  // exp_aft on a sensor and on a binary_sensor component
+  TEST_ASSERT_TRUE(p.find("\"wifirssi\":{\"p\":\"sensor\"") != std::string::npos);
+  TEST_ASSERT_TRUE(p.find("\"exp_aft\":90},\"freemem\"") != std::string::npos);
+  const size_t binary = p.find("\"startup_control\":{\"p\":\"binary_sensor\"");
+  TEST_ASSERT_TRUE(binary != std::string::npos);
+  const size_t binaryExpire = p.find("\"exp_aft\":90}", binary);
+  const size_t nextComponent = p.find("\"uniq_id\":", p.find("\"uniq_id\":", binary) + 1);
+  TEST_ASSERT_TRUE(binaryExpire != std::string::npos && binaryExpire < nextComponent);
+
+  // removal stubs have only their platform
+  TEST_ASSERT_TRUE(p.find("\"m5batv\":{\"p\":\"sensor\"},") != std::string::npos);
+  for (const RetiredComponent &r : retiredComponents)
+  {
+    const std::string removal = std::string("\"") + r.key + "\":{\"p\":\"" + r.platform + "\"}";
+    TEST_ASSERT_EQUAL_MESSAGE(1, countOf(p, removal), r.key);
   }
 }
 
@@ -175,5 +206,6 @@ int main(int argc, char **argv)
   RUN_TEST(test_water_pressure_is_a_pressure_in_bar);
   RUN_TEST(test_length_pass_matches_streamed_payload);
   RUN_TEST(test_device_discovery_follows_the_lwt);
+  RUN_TEST(test_expire_after_is_set_per_sensor_component);
   return UNITY_END();
 }

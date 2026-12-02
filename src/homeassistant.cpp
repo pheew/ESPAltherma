@@ -7,8 +7,9 @@
 
 const char *discovery_json_start = "{\"dev\":{\"ids\":\"espaltherma-mqtt-discovery\",\"name\":\"Daikin Altherma via ESPAltherma\",\"mf\":\"Daikin\",\"mdl\":\"Altherma\"},\"o\":{\"name\":\"espaltherma-mqtt-discovery\",\"sw\":\"0.1\",\"url\":\"https://github.com/raomin/ESPAltherma/\"},\"cmps\":{";
 // Root shared options: Home Assistant applies them to every component. The availability follows
-// the will and the Online message of reconnectMqtt() (include/mqtt.h).
-const char *discovery_json_end = "},\"avty_t\":\"espaltherma/LWT\",\"pl_avail\":\"Online\",\"pl_not_avail\":\"Offline\",\"exp_aft\":" HA_STRINGIFY(HA_EXPIRE_AFTER_S) ",\"stat_t\":\"espaltherma/ATTR\",\"qos\": 2}";
+// the will and the Online message of reconnectMqtt() (include/mqtt.h). expire_after is not a device
+// level option (Home Assistant rejects the whole payload for it): makeSensorJson() sets it per component.
+const char *discovery_json_end = "},\"avty_t\":\"espaltherma/LWT\",\"pl_avail\":\"Online\",\"pl_not_avail\":\"Offline\",\"stat_t\":\"espaltherma/ATTR\",\"qos\": 2}";
 
 #define ESP_SENSOR_M5BATV 999
 #define ESP_SENSOR_WIFI_RSSI 998
@@ -118,6 +119,9 @@ std::string makeSensorJson(const LabelDef &label, bool isDiagnostic)
     {
         json += ",\"ent_cat\":\"diagnostic\"";
     }
+
+    // Per component: the sensor and binary_sensor platforms support expire_after, the device level does not.
+    json += ",\"exp_aft\":" HA_STRINGIFY(HA_EXPIRE_AFTER_S);
 
     json += "}";
 

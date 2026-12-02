@@ -13,7 +13,7 @@
 
 /*
  * Seconds after which Home Assistant marks the device discovery entities unavailable when no
- * state message arrived ("exp_aft" in the discovery payload). Three times FREQUENCY (src/setup.h),
+ * state message arrived ("exp_aft" in each sensor and binary_sensor component of the discovery payload). Three times FREQUENCY (src/setup.h),
  * so two missed messages do not make the entities flap; src/main.cpp checks it against FREQUENCY.
  */
 #ifndef HA_EXPIRE_AFTER_S
